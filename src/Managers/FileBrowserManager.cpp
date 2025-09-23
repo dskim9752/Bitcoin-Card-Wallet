@@ -71,6 +71,12 @@ bool FileBrowserManager::manageWalletFile(const std::string& currentPath) {
 }
 
 bool FileBrowserManager::manageTransactionFile(const std::string& currentPath) {
+    auto isBinaryPSBT = [](const std::vector<uint8_t>& data) -> bool {
+        static constexpr std::array<uint8_t, 5> kMagic{{'p','s','b','t',0xff}};
+        return data.size() >= kMagic.size() &&
+            std::equal(kMagic.begin(), kMagic.end(), data.begin());
+    };
+    
     auto fileName = extractFilename(currentPath);
     auto fileExt = extractFileExtension(fileName);
 
@@ -82,7 +88,9 @@ bool FileBrowserManager::manageTransactionFile(const std::string& currentPath) {
         auto fileContent = sdService.readBinaryFile(currentPath.c_str());
 
         // Convert and get signature
-        auto psbt = cryptoService.convertPSBTBinaryToBase64(fileContent);
+        auto psbt = isBinaryPSBT(fileContent) ?
+            cryptoService.convertPSBTBinaryToBase64(fileContent):
+            std::string(fileContent.begin(), fileContent.end());
         auto mnemonic = selectionContext.getCurrentSelectedWallet().getMnemonic();
         auto signedTransactionBytes = manageBitcoinSignature(psbt, mnemonic);
         
