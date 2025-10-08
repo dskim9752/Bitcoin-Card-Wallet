@@ -7,10 +7,6 @@ FileBrowserController::FileBrowserController(FileBrowserManager& fileBrowserMana
 {}
 
 void FileBrowserController::handleFileSelection() {
-    std::vector<std::string> elementNames;
-    std::string fileContent;
-    auto selectedFileType = selectionContext.getCurrentSelectedFileType();
-
     // Check SD card
     manager.display.displaySubMessage("Loading", 83);
     manager.sdService.begin(); // SD card start
@@ -27,6 +23,7 @@ void FileBrowserController::handleFileSelection() {
         // currentPath is a file
         if (manager.sdService.isFile(currentPath)) {
             // Load file with correct type
+            auto selectedFileType = selectionContext.getCurrentSelectedFileType();
             if(manager.loadFile(currentPath, selectedFileType)) {
                 manager.sdService.close(); // succesfully loaded, close sd
                 currentPath = "/";
@@ -40,12 +37,12 @@ void FileBrowserController::handleFileSelection() {
 
         // Get currentPath folder elements from the cache if exist or get them from the sd card
         manager.display.displaySubMessage("Loading", 83);
-        elementNames = manager.getCachedDirectoryElements(currentPath); 
+        auto elementNames = manager.getCachedDirectoryElements(currentPath); 
         
         // Select the file or folder
         uint16_t currentIndex = selectionContext.getCurrentFileIndex();
         currentPath = manager.filePathSelection.select(elementNames, manager.extractFilename(currentPath), 
-                                                       currentPath, currentIndex, selectedFileType);
+                                                       currentPath, currentIndex, selectionContext.getCurrentSelectedFileType());
 
     } while (!currentPath.empty()); // user hits the return button at root path
 
