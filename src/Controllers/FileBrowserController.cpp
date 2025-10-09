@@ -40,6 +40,7 @@ void FileBrowserController::handleFileSelection() {
 
         // Get currentPath folder elements from the cache if exist or get them from the sd card
         manager.display.displaySubMessage("Loading", 83);
+        manager.removeCachedDirectoryElement(currentPath);
         elementNames = manager.getCachedDirectoryElements(currentPath); 
         
         // Select the file or folder
