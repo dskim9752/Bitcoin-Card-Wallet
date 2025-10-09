@@ -46,6 +46,7 @@ void WalletController::handleWalletInformationSelection() {
         case WalletInformationEnum::BALANCE:
         case WalletInformationEnum::ADDRESS:
         case WalletInformationEnum::PUBLIC_KEY:
+        case WalletInformationEnum::PUBLIC_XPUB:
         case WalletInformationEnum::FINGERPRINT:
         case WalletInformationEnum::DERIVE_PATH:
             // Keyboard layout is not selected, this means usb keyboard is not init
@@ -103,6 +104,18 @@ void WalletController::handleWalletInformationSelection() {
             );
             break;
 
+        case WalletInformationEnum::PUBLIC_XPUB: {
+                std::ostringstream oss;
+                oss << "[" << selectedWallet.getFingerprint() << selectedWallet.getDerivePath() << "]" << selectedWallet.getXPub();
+                auto extXpub = oss.str();
+                manager.valueSelection.select(
+                "Public Xpub", 
+                extXpub, 
+                manager.usbService,
+                manager.ledService
+            );
+            break;
+        }
         case WalletInformationEnum::FINGERPRINT:
             manager.valueSelection.select(
                 "Fingerprint", 

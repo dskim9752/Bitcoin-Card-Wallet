@@ -94,6 +94,8 @@ Wallet WalletRepository::parseWallet(const std::string& walletData) {
             name = value;
         } else if (key == "zPub") {
             zPub = value;
+        } else if (key == "xPub") {
+            xPub = value;
         } else if (key == "BitcoinAddress") {
             address = value;
         } else if (key == "Fingerprint") {
@@ -134,6 +136,7 @@ std::string WalletRepository::getWalletsFileContent() {
 
         fileContent << "# WALLET " << (i + 1) << "\n";
         fileContent << "Name: " << wallet.getName().c_str() << "\n";
+        fileContent << "xPub: " << xPub.c_str() << "\n";
         fileContent << "zPub: " << zPub.c_str() << "\n";
         fileContent << "BitcoinAddress: " << wallet.getAddress().c_str() << "\n";
         fileContent << "Fingerprint: " << fingerprint.c_str() << "\n";
