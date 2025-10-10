@@ -9,7 +9,6 @@ enum class WalletInformationEnum {
     ADDRESS,  // Adresse Bitcoin
     SIGNATURE, // Signe tx
     PUBLIC_KEY, // Public key du wallet
-    PUBLIC_XPUB, // Public XPUB du wallet
     FINGERPRINT, // Master public fingerprint
     DERIVE_PATH, // Derivation path for key
     COUNT

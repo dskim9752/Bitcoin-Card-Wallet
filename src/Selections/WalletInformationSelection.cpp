@@ -48,8 +48,6 @@ const std::string WalletInformationSelection::getWalletInformationToString(Walle
             return "SIGN TRANSACTIONS";
         case WalletInformationEnum::PUBLIC_KEY:
             return "WALLET PUBLIC ZPUB";
-        case WalletInformationEnum::PUBLIC_XPUB:
-            return "WALLET PUBLIC XPUB";
         case WalletInformationEnum::FINGERPRINT:
             return "MASTER FINGERPRINT";
         case WalletInformationEnum::DERIVE_PATH:
