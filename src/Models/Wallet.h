@@ -23,31 +23,35 @@ public:
                fingerprint(""), derivePath(""), zPub(""), xPub("") {}
 
     Wallet(const std::string& walletName, 
-           const std::string& zpubKey, 
+           const std::string& zpubKey,
+           const std::string& xpubKey,
            const std::string& addr)
-        : name(walletName), zPub(zpubKey), address(addr) {}
+        : name(walletName), zPub(zpubKey), xPub(xpubKey), address(addr) {}
 
     Wallet(const std::string& walletName, 
-           const std::string& zpubKey, 
+           const std::string& zpubKey,
+           const std::string& xpubKey, 
            const std::string& addr,
            const std::string& mnemonic)
-        : name(walletName), zPub(zpubKey), address(addr), mnemonic(mnemonic) {}
+        : name(walletName), zPub(zpubKey), xPub(xpubKey), address(addr), mnemonic(mnemonic) {}
 
     Wallet(const std::string& walletName, 
-           const std::string& zpubKey, 
+           const std::string& zpubKey,
+           const std::string& xpubKey, 
            const std::string& addr,
            const std::string& fingerprint,
            const std::string& derivePath)
-        : name(walletName), zPub(zpubKey), address(addr),
+        : name(walletName), zPub(zpubKey), xPub(xpubKey), address(addr),
           fingerprint(fingerprint), derivePath(derivePath) {}
 
     Wallet(const std::string& walletName,
            const std::string& zpubKey,
+           const std::string& xpubKey,
            const std::string& addr,
            const std::string& mnemonic,
            const std::string& fingerprint,
            const std::string& derivePath)
-        : name(walletName), zPub(zpubKey), address(addr), mnemonic(mnemonic),
+        : name(walletName), zPub(zpubKey), xPub(xpubKey), address(addr), mnemonic(mnemonic),
           fingerprint(fingerprint), derivePath(derivePath) {}
 
     // Getters
