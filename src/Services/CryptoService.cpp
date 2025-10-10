@@ -187,7 +187,7 @@ HDPublicKey CryptoService::deriveZPub(std::string mnemonic, std::string passphra
 }
 
 std::string CryptoService::getSegwitDerivePath() {
-    return "m/84'/0'/0'/";
+    return "/84'/0'/0'";
 }
 
 std::string CryptoService::getLegacyDerivePath() {

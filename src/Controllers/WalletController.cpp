@@ -95,14 +95,19 @@ void WalletController::handleWalletInformationSelection() {
             break;
 
         case WalletInformationEnum::PUBLIC_KEY:
+        {
+            std::ostringstream oss;
+            oss << "[" << selectedWallet.getFingerprint() << selectedWallet.getDerivePath()<< "]" << selectedWallet.getZPub();
+            auto extXpub = oss.str();
             manager.valueSelection.select(
-                "Public Zpub", 
-                selectedWallet.getZPub(), 
+                "Public Zpub+", 
+                extXpub, 
                 manager.usbService,
                 manager.ledService
             );
             break;
-
+        }
+            
         case WalletInformationEnum::FINGERPRINT:
             manager.valueSelection.select(
                 "Fingerprint", 
@@ -122,5 +127,4 @@ void WalletController::handleWalletInformationSelection() {
             break;
     }
 }
-
 } // namespace controllers
