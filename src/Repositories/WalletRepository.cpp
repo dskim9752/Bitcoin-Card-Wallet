@@ -10,7 +10,6 @@ bool WalletRepository::addWallet(const Wallet& wallet) {
 bool WalletRepository::updateWallet(const Wallet& updatedWallet) {
     for (auto& wallet : wallets) {
         if (wallet.getZPub() == updatedWallet.getZPub() && 
-            wallet.getXPub() == updatedWallet.getXPub() && 
             wallet.getName() == updatedWallet.getName()) {
             wallet = updatedWallet;
             return true;
@@ -106,7 +105,7 @@ Wallet WalletRepository::parseWallet(const std::string& walletData) {
         }
     }
 
-    return Wallet(name, zPub, xPub, address, "", fingerprint, derivePath);
+    return Wallet(name, zPub, address, "", fingerprint, derivePath);
 }
 
 void WalletRepository::loadAllWallets(const std::string& fileContent) {
@@ -137,8 +136,8 @@ std::string WalletRepository::getWalletsFileContent() {
 
         fileContent << "# WALLET " << (i + 1) << "\n";
         fileContent << "Name: " << wallet.getName().c_str() << "\n";
-        fileContent << "zPub: " << zPub.c_str() << "\n";
         fileContent << "xPub: " << xPub.c_str() << "\n";
+        fileContent << "zPub: " << zPub.c_str() << "\n";
         fileContent << "BitcoinAddress: " << wallet.getAddress().c_str() << "\n";
         fileContent << "Fingerprint: " << fingerprint.c_str() << "\n";
         fileContent << "DerivePath: " << derivePath.c_str() << "\n";

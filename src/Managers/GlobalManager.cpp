@@ -344,7 +344,6 @@ Wallet GlobalManager::manageBitcoinWalletCreation(std::string mnemonic, std::str
     // Derive public keys and create segwit BTC address
     display.displaySubMessage("Loading", 83);
     auto zpub = cryptoService.deriveZPub(mnemonic, passphrase);
-    auto xpub = cryptoService.deriveXPub(mnemonic, passphrase);
     auto fingerprint = cryptoService.getFingerprint(mnemonic, passphrase);
     auto derivePath = cryptoService.getSegwitDerivePath();
     auto addressSegwit = cryptoService.generateBitcoinSegwitAddress(zpub);
@@ -354,7 +353,7 @@ Wallet GlobalManager::manageBitcoinWalletCreation(std::string mnemonic, std::str
     }
 
     // Create Wallet
-    return Wallet(walletName, zpub.toString().c_str(), xpub.toString().c_str(), addressSegwit, 
+    return Wallet(walletName, zpub.toString().c_str(), addressSegwit, 
                   fingerprint, derivePath);
 }
 
