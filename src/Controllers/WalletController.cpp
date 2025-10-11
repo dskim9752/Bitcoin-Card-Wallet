@@ -100,7 +100,7 @@ void WalletController::handleWalletInformationSelection() {
             oss << "[" << selectedWallet.getFingerprint() << selectedWallet.getDerivePath()<< "]" << selectedWallet.getZPub();
             auto extXpub = oss.str();
             manager.valueSelection.select(
-                "Public Zpub+", 
+                "Public Zpub", 
                 extXpub, 
                 manager.usbService,
                 manager.ledService
