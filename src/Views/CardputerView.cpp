@@ -10,7 +10,7 @@ void CardputerView::initialize() {
     Display->setTextColor(TEXT_COLOR);
     Display->fillScreen(BACKGROUND_COLOR);
     M5Cardputer.Display.setTextDatum(middle_center);
-    M5Cardputer.Display.setFont(&fonts::Orbitron_Light_24);
+    M5Cardputer.Display.setFont(&fonts::efontKR_10_i);
 }
 
 void CardputerView::displayTopBar(const std::string& title, bool submenu, bool searchBar, bool bitcoinIcon, size_t correctionOffset) {
@@ -349,9 +349,9 @@ void CardputerView::drawBitcoinIcon(int x, int y) {
     Display->setTextColor(TEXT_COLOR);
     Display->setTextSize(TEXT_TINY);
     Display->setTextDatum(middle_center);
-    M5Cardputer.Display.setFont(&fonts::FreeSerifBold24pt7b);
+    M5Cardputer.Display.setFont(&fonts::efontKR_24_b);
     Display->drawString("B", x + radius, y + radius + 1);
-    M5Cardputer.Display.setFont(&fonts::Orbitron_Light_24);
+    M5Cardputer.Display.setFont(&fonts::efontKR_24_i);
 }
 
 void CardputerView::displayDebug(std::string message) {
@@ -457,9 +457,9 @@ void CardputerView::displayWalletValue(std::string description, std::string valu
 
     // Display value
     Display->setTextColor(TEXT_COLOR);
-    Display->setFont(&fonts::FreeSans9pt7b);
+    Display->setFont(&fonts::efontKR_10_b);
     Display->printf(truncatedValue.c_str());
-    Display->setFont(&fonts::Orbitron_Light_24);
+    Display->setFont(&fonts::efontKR_24_i);
 
     // Display "Q" button
     Display->setTextSize(TEXT_MEDIUM);
