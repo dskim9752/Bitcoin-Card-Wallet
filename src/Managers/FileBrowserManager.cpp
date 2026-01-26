@@ -92,10 +92,10 @@ bool FileBrowserManager::manageTransactionFile(const std::string& currentPath) {
             cryptoService.convertPSBTBinaryToBase64(fileContent):
             std::string(fileContent.begin(), fileContent.end());
         auto mnemonic = selectionContext.getCurrentSelectedWallet().getMnemonic();
-        auto signedTransactionBytes = manageBitcoinSignature(psbt, mnemonic);
+        auto signedTransactionB64 = manageBitcoinSignature(psbt, mnemonic);
         
         // Bad sign
-        if (signedTransactionBytes.empty()) {
+        if (signedTransactionB64.empty()) {
             display.displaySubMessage("Failed to sign", 60, 2000);
             return false;
         }
@@ -103,10 +103,10 @@ bool FileBrowserManager::manageTransactionFile(const std::string& currentPath) {
         // Sign success, means it's the correct seed for the correct transaction
         display.displaySubMessage("Successefully signed", 25, 2000);
         
-        // SD Save
+        // SD Save as Base64 (compatible with all wallets: Sparrow, Specter, BlueWallet, Electrum)
         auto parent = getParentDirectory(currentPath);
         std::string baseFileName = fileName.substr(0, fileName.find_last_of('.')); // remove ext .psbt
-        sdService.writeBinaryFile((parent + "/" + baseFileName + "-signed.psbt").c_str(), signedTransactionBytes);
+        sdService.writeFile((parent + "/" + baseFileName + "-signed.psbt").c_str(), signedTransactionB64);
         sdService.deleteFile(currentPath.c_str()); // delete unsigned file
         removeCachedDirectoryElement(parent); // new sign.psbt in it, remove to refetch
         display.displaySubMessage("Sign saved on SD", 40, 3000);

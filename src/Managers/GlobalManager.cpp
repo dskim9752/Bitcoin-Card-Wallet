@@ -321,22 +321,17 @@ std::vector<uint8_t> GlobalManager::manageRfidRead() {
   }
 }
 
-std::vector<uint8_t> GlobalManager::manageBitcoinSignature(std::string& psbt, std::string& mnemonic) {
+std::string GlobalManager::manageBitcoinSignature(std::string& psbt, std::string& mnemonic) {
     // Get passphrase or ask for it
     auto passphrase = selectionContext.getCurrentSelectedWallet().getPassphrase();
     if(passphrase.empty()) {
       passphrase = managePassphrase();
     }
     
-    // Sign
+    // Sign and return Base64 directly (compatible with all wallets)
     auto signedTransactionB64 = cryptoService.signBitcoinTransactions(psbt, mnemonic, passphrase);
-    if(signedTransactionB64.empty()) {return {};}
-
-    // Convert
-    auto signedTransactionBytes = cryptoService.convertPSBTBase64ToBinary(signedTransactionB64);
-    if(signedTransactionBytes.empty()) {return {};}
-
-    return signedTransactionBytes;
+    
+    return signedTransactionB64;
 }
 
 Wallet GlobalManager::manageBitcoinWalletCreation(std::string mnemonic, std::string passphrase, 

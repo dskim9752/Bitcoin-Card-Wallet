@@ -16,6 +16,7 @@
 #include <vector>
 #include <string>
 #include <iterator>
+#include <array>
 
 using namespace views;
 using namespace inputs;
