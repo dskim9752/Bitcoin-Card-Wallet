@@ -106,22 +106,56 @@ Wallet WalletRepository::parseWallet(const std::string& walletData) {
     return Wallet(name, zPub, address, "", fingerprint, derivePath);
 }
 
-void WalletRepository::loadAllWallets(const std::string& fileContent) {
+void WalletRepository::loadAllWallets(const std::string& fileContent, const std::string& pin) {
     wallets.clear(); // delete existing wallets
-    auto walletSegments = splitWallets(fileContent);
-
-    for (const auto& walletData : walletSegments) {
-        wallets.push_back(parseWallet(walletData));
+    
+    // 암호화된 파일인지 확인
+    if (isFileEncrypted(fileContent)) {
+        // PIN이 없으면 로드 불가
+        if (pin.empty()) {
+            return;
+        }
+        
+        // 암호화된 데이터 추출 및 복호화
+        std::string encryptedData = "";
+        std::istringstream stream(fileContent);
+        std::string line;
+        
+        while (std::getline(stream, line)) {
+            if (line.find("Data: ") != std::string::npos) {
+                encryptedData = line.substr(6); // "Data: " 제거
+                break;
+            }
+        }
+        
+        // 복호화 시도
+        std::string decryptedContent = encryptionService.decrypt(encryptedData, pin);
+        if (decryptedContent.empty()) {
+            return; // 복호화 실패 (PIN 틀림)
+        }
+        
+        // 복호화된 내용으로 지갑 로드
+        auto walletSegments = splitWallets(decryptedContent);
+        for (const auto& walletData : walletSegments) {
+            wallets.push_back(parseWallet(walletData));
+        }
+    } else {
+        // 평문 파일 (기존 형식)
+        auto walletSegments = splitWallets(fileContent);
+        for (const auto& walletData : walletSegments) {
+            wallets.push_back(parseWallet(walletData));
+        }
     }
 }
 
-std::string WalletRepository::getWalletsFileContent() {
-    std::ostringstream fileContent;
+std::string WalletRepository::getWalletsFileContent(const std::string& pin) {
+    // 평문 데이터 생성
+    std::ostringstream plainContent;
 
     // Header
-    fileContent << "Filetype: Card Wallet\n";
-    fileContent << "Version: 2\n";
-    fileContent << "\n";
+    plainContent << "Filetype: Card Wallet\n";
+    plainContent << "Version: 2\n";
+    plainContent << "\n";
 
     // Wallets
     for (size_t i = 0; i < wallets.size(); ++i) {
@@ -132,16 +166,51 @@ std::string WalletRepository::getWalletsFileContent() {
         std::string fingerprint = wallet.getFingerprint();
         std::string derivePath = wallet.getDerivePath();
 
-        fileContent << "# WALLET " << (i + 1) << "\n";
-        fileContent << "Name: " << wallet.getName().c_str() << "\n";
-        fileContent << "zPub: " << zPub.c_str() << "\n";
-        fileContent << "BitcoinAddress: " << wallet.getAddress().c_str() << "\n";
-        fileContent << "Fingerprint: " << fingerprint.c_str() << "\n";
-        fileContent << "DerivePath: " << derivePath.c_str() << "\n";
-        fileContent << "\n";
+        plainContent << "# WALLET " << (i + 1) << "\n";
+        plainContent << "Name: " << wallet.getName().c_str() << "\n";
+        plainContent << "zPub: " << zPub.c_str() << "\n";
+        plainContent << "BitcoinAddress: " << wallet.getAddress().c_str() << "\n";
+        plainContent << "Fingerprint: " << fingerprint.c_str() << "\n";
+        plainContent << "DerivePath: " << derivePath.c_str() << "\n";
+        plainContent << "\n";
     }
 
-    return fileContent.str();
+    std::string plainData = plainContent.str();
+    
+    // PIN이 제공되면 암호화
+    if (!pin.empty()) {
+        std::string encryptedData = encryptionService.encrypt(plainData, pin);
+        if (!encryptedData.empty()) {
+            std::ostringstream encryptedFile;
+            encryptedFile << "Filetype: Card Wallet\n";
+            encryptedFile << "Version: 3\n";
+            encryptedFile << "Encrypted: true\n";
+            encryptedFile << "Data: " << encryptedData << "\n";
+            return encryptedFile.str();
+        }
+    }
+    
+    // PIN 없거나 암호화 실패 시 평문 반환
+    return plainData;
+}
+
+bool WalletRepository::isFileEncrypted(const std::string& fileContent) {
+    // 파일 형식 확인
+    std::istringstream stream(fileContent);
+    std::string line;
+    bool isVersion3 = false;
+    bool isEncrypted = false;
+    
+    while (std::getline(stream, line)) {
+        if (line.find("Version: 3") != std::string::npos) {
+            isVersion3 = true;
+        }
+        if (line.find("Encrypted: true") != std::string::npos) {
+            isEncrypted = true;
+        }
+    }
+    
+    return isVersion3 && isEncrypted;
 }
 
 std::string WalletRepository::vectorToHexString(const std::vector<uint8_t>& vec) {

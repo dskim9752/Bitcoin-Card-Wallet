@@ -13,6 +13,8 @@ GlobalManager::GlobalManager(CardputerView& display,
                              RfidService& rfidService,
                              LedService& ledService,
                              UsbService& usbService,
+                             PinService& pinService,
+                             EncryptionService& encryptionService,
                              MnemonicSelection& mnemonicSelection,
                              MnemonicRestoreSelection& mnemonicRestoreSelection,
                              StringPromptSelection& stringPromptSelection,
@@ -32,6 +34,8 @@ GlobalManager::GlobalManager(CardputerView& display,
       rfidService(rfidService),
       ledService(ledService),
       usbService(usbService),
+      pinService(pinService),
+      encryptionService(encryptionService),
       mnemonicSelection(mnemonicSelection),
       mnemonicRestoreSelection(mnemonicRestoreSelection),
       stringPromptSelection(stringPromptSelection),
@@ -53,6 +57,8 @@ GlobalManager::GlobalManager(const GlobalManager& other)
       rfidService(other.rfidService),
       ledService(other.ledService),
       usbService(other.usbService),
+      pinService(other.pinService),
+      encryptionService(other.encryptionService),
       mnemonicSelection(other.mnemonicSelection),
       mnemonicRestoreSelection(other.mnemonicRestoreSelection),
       stringPromptSelection(other.stringPromptSelection),
@@ -93,9 +99,12 @@ void GlobalManager::manageSdSave(Wallet wallet) {
   std::string fileContent;
   if (sdService.getSdState()) {
     fileContent = sdService.readFile(finalPath.c_str()); // old content
-    walletService.loadAllWallets(fileContent); // in case it was not already loaded
+    // PIN이 검증되었으면 전달 (암호화된 파일 복호화)
+    std::string pin = selectionContext.getIsPinVerified() ? selectionContext.getVerifiedPin() : "";
+    walletService.loadAllWallets(fileContent, pin); // in case it was not already loaded
     walletService.addWallet(wallet);
-    fileContent = walletService.getWalletsFileContent(); // new content with the new wallet
+    // PIN이 검증되었으면 전달 (새로운 파일 암호화)
+    fileContent = walletService.getWalletsFileContent(pin); // new content with the new wallet
     sdService.writeFile(finalPath.c_str(), fileContent); // save the new content to SD card
   } else {
       walletService.addWallet(wallet); // added in memory

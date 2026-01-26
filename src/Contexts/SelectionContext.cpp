@@ -69,4 +69,20 @@ void SelectionContext::setTransactionOngoing(bool transactionOngoing) {
     this->transactionOngoing = transactionOngoing;
 }
 
+bool SelectionContext::getIsPinVerified() const {
+    return isPinVerified;
+}
+
+void SelectionContext::setIsPinVerified(bool isPinVerified) {
+    this->isPinVerified = isPinVerified;
+}
+
+std::string SelectionContext::getVerifiedPin() const {
+    return verifiedPin;
+}
+
+void SelectionContext::setVerifiedPin(const std::string& pin) {
+    this->verifiedPin = pin;
+}
+
 } // namespace contexts

@@ -29,7 +29,12 @@ bool FileBrowserManager::verifyWalletFile(const std::string& fileContent) {
             input.waitPress();
             display.displayTopBar("Old Version", false, false, false, 15);
             return false;
-        } else if (fileContent.find("Version: 2") != std::string::npos) {
+        } 
+        if (fileContent.find("Version: 2") != std::string::npos) {
+            return true;
+        }
+        if (fileContent.find("Version: 3") != std::string::npos) {
+            // Version 3은 암호화된 파일 형식
             return true;
         }
     }
@@ -55,7 +60,9 @@ bool FileBrowserManager::manageWalletFile(const std::string& currentPath) {
     if (fileExt == "txt") {
         auto fileContent = sdService.readFile(currentPath.c_str());
         if (verifyWalletFile(fileContent)) {
-            walletService.loadAllWallets(fileContent);
+            // PIN이 검증되었으면 전달 (암호화된 파일 복호화)
+            std::string pin = selectionContext.getIsPinVerified() ? selectionContext.getVerifiedPin() : "";
+            walletService.loadAllWallets(fileContent, pin);
             selectionContext.setCurrentSelectedMode(SelectionModeEnum::PORTFOLIO);
             selectionContext.setIsWalletSelected(false);
             globalContext.setFileWalletPath(currentPath);
@@ -132,7 +139,6 @@ bool FileBrowserManager::manageTransactionFile(const std::string& currentPath) {
 bool FileBrowserManager::manageSeedLoadingFile(const std::string& currentPath) {
     auto fileName = extractFilename(currentPath);
     auto fileExt = extractFileExtension(fileName);
-    std::string passphrase;
 
     if (fileExt == "txt") {
         auto fileContent = sdService.readFile(currentPath.c_str());
@@ -153,7 +159,7 @@ bool FileBrowserManager::manageSeedLoadingFile(const std::string& currentPath) {
             auto wallet = selectionContext.getCurrentSelectedWallet();
 
             // Get seed passphrase
-            auto passphrase = managePassphrase();
+            std::string passphrase = managePassphrase();
 
             // Derive PublicKey to check if seed match
             display.displaySubMessage("Loading", 83);
@@ -188,7 +194,6 @@ bool FileBrowserManager::manageSeedLoadingFile(const std::string& currentPath) {
 bool FileBrowserManager::manageSeedRestorationFile(const std::string& currentPath) {
     auto fileName = extractFilename(currentPath);
     auto fileExt = extractFileExtension(fileName);
-    std::string passphrase;
 
     if (fileExt == "txt") {
         auto fileContent = sdService.readFile(currentPath.c_str());
@@ -204,7 +209,7 @@ bool FileBrowserManager::manageSeedRestorationFile(const std::string& currentPat
 
             display.displayTopBar("Restore Seed", false, false, true, 5);
             display.displaySubMessage("Valid mnemonic", 45, 2000);
-            auto passphrase = managePassphrase(); // return "" in case user doesn't want passphrase
+            std::string passphrase = managePassphrase(); // return "" in case user doesn't want passphrase
             auto privateKey = cryptoService.mnemonicToPrivateKey(mnemonicString);
 
             // Save seed on a RFID tag
@@ -213,7 +218,7 @@ bool FileBrowserManager::manageSeedRestorationFile(const std::string& currentPat
             // Prompt for a wallet name
             display.displayTopBar("Wallet", false, false, true);
             auto walletName = stringPromptSelection.select("Enter wallet name");
-            if (walletName.empty()) {return false;}
+            if (walletName.empty()) { return false; }
             auto wallet = manageBitcoinWalletCreation(mnemonicString, passphrase, walletName);
 
             // Save wallet to SD if any

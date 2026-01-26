@@ -33,12 +33,12 @@ std::vector<Wallet> WalletService::getAllWallets() {
     return repository.getWallets();
 }
 
-void WalletService::loadAllWallets(const std::string& fileContent) {
-    repository.loadAllWallets(fileContent);
+void WalletService::loadAllWallets(const std::string& fileContent, const std::string& pin) {
+    repository.loadAllWallets(fileContent, pin);
 }
 
-std::string WalletService::getWalletsFileContent() {
-    return repository.getWalletsFileContent();
+std::string WalletService::getWalletsFileContent(const std::string& pin) {
+    return repository.getWalletsFileContent(pin);
 }
 
 std::string WalletService::publicKeyToHexString(const std::vector<uint8_t>& vec) {

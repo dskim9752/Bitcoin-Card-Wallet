@@ -24,8 +24,8 @@ public:
     bool deleteWallet(const std::string& walletName); 
     Wallet getWallet(const std::string& walletName);
     std::vector<Wallet> getAllWallets();
-    void loadAllWallets(const std::string& fileContent);
-    std::string getWalletsFileContent();
+    void loadAllWallets(const std::string& fileContent, const std::string& pin = "");
+    std::string getWalletsFileContent(const std::string& pin = "");
     std::string publicKeyToHexString(const std::vector<uint8_t>& vec);
 };
 

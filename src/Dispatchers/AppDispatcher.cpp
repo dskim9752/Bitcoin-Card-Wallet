@@ -37,10 +37,13 @@ AppDispatcher::AppDispatcher(CardputerView& display, CardputerInput& input)
       sdService(),                                   // SD Card logic
       usbService(),                                  // USB (keyboard) logic
       rfidService(),                                 // RFID tag read and write logic
+      pinService(),                                  // PIN management
+      encryptionService(),                            // Encryption/decryption
     
       // Global manager to manage process as saveSD, readRFID...
       globalManager(display, input, cryptoService, walletService, sdService, rfidService, 
-                    ledService, usbService, mnemonicSelection, mnemonicRestoreSelection,
+                    ledService, usbService, pinService, encryptionService, 
+                    mnemonicSelection, mnemonicRestoreSelection,
                     stringPromptSelection, confirmationSelection, seedRestorationSelection, 
                     filePathSelection,keyboardLayoutSelection, walletSelection,
                     walletInformationSelection, valueSelection),
@@ -58,6 +61,41 @@ AppDispatcher::AppDispatcher(CardputerView& display, CardputerInput& input)
 
 void AppDispatcher::setup() {
     display.initialize();
+    
+    // 최초 실행 시 PIN 설정 확인
+    if (!pinService.isPinSet()) {
+        display.displayTopBar("Setup PIN");
+        display.displaySubMessage("Set 6-digit PIN", 50, 2000);
+        
+        std::string pin1, pin2;
+        bool pinMatch = false;
+        
+        while (!pinMatch) {
+            pin1 = stringPromptSelection.select("Enter PIN", 0, false, true, true);
+            if (pin1.empty()) {
+                // PIN 설정 취소, 다시 시도
+                display.displaySubMessage("Setup required", 50, 2000);
+                continue;
+            }
+            
+            pin2 = stringPromptSelection.select("Confirm PIN", 0, false, true, true);
+            if (pin2.empty()) {
+                display.displaySubMessage("Setup required", 50, 2000);
+                continue;
+            }
+            
+            if (pin1 == pin2) {
+                if (pinService.setPin(pin1)) {
+                    pinMatch = true;
+                    display.displaySubMessage("PIN set!", 50, 2000);
+                } else {
+                    display.displaySubMessage("PIN must be 6 digits", 30, 2000);
+                }
+            } else {
+                display.displaySubMessage("PINs don't match", 45, 2000);
+            }
+        }
+    }
 }
 
 void AppDispatcher::run() {

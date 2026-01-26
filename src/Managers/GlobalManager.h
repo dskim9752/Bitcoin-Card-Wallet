@@ -9,6 +9,8 @@
 #include <Services/LedService.h>
 #include <Services/RfidService.h>
 #include <Services/UsbService.h>
+#include <Services/PinService.h>
+#include <Services/EncryptionService.h>
 #include <Models/Wallet.h>
 #include <Selections/MnemonicSelection.h>
 #include <Selections/MnemonicRestoreSelection.h>
@@ -45,6 +47,8 @@ public:
     UsbService& usbService;
     RfidService& rfidService;
     LedService& ledService;
+    PinService& pinService;
+    EncryptionService& encryptionService;
     MnemonicSelection& mnemonicSelection;
     MnemonicRestoreSelection& mnemonicRestoreSelection;
     StringPromptSelection& stringPromptSelection;
@@ -66,6 +70,8 @@ public:
                   RfidService& rfidService,
                   LedService& ledService,
                   UsbService& usbService,
+                  PinService& pinService,
+                  EncryptionService& encryptionService,
                   MnemonicSelection& mnemonicSelection,
                   MnemonicRestoreSelection& mnemonicRestoreSelection,
                   StringPromptSelection& stringPromptSelection,

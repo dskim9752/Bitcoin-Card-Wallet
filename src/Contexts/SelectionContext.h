@@ -37,8 +37,14 @@ public:
     FileTypeEnum getCurrentSelectedFileType() const;
     void setCurrentSelectedFileType(FileTypeEnum fileType);
 
-bool getTransactionOngoing() const;
-void setTransactionOngoing(bool transactionOngoing);
+    bool getTransactionOngoing() const;
+    void setTransactionOngoing(bool transactionOngoing);
+    
+    // PIN 관련 상태
+    bool getIsPinVerified() const;
+    void setIsPinVerified(bool isPinVerified);
+    std::string getVerifiedPin() const;
+    void setVerifiedPin(const std::string& pin);
 
 private:
     // Private constructor for singleton
@@ -47,6 +53,8 @@ private:
     bool isModeSelected = false;
     bool isLayoutSelected = false;
     bool isWalletSelected = false;
+    bool isPinVerified = false;
+    std::string verifiedPin;
     SelectionModeEnum currentSelectedMode;
     Wallet currentSelectedWallet;
     size_t currentFileIndex;

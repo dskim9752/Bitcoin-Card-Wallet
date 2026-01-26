@@ -12,6 +12,8 @@
 #include <Services/SdService.h>
 #include <Services/UsbService.h>
 #include <Services/RfidService.h>
+#include <Services/PinService.h>
+#include <Services/EncryptionService.h>
 #include <Selections/ModeSelection.h>
 #include <Selections/FilePathSelection.h>
 #include <Selections/MnemonicSelection.h>
@@ -79,6 +81,8 @@ private:
     SdService sdService;
     UsbService usbService;
     RfidService rfidService;
+    PinService pinService;
+    EncryptionService encryptionService;
 
     // Managers
     GlobalManager globalManager;

@@ -5,7 +5,7 @@ namespace selections {
 StringPromptSelection::StringPromptSelection(CardputerView& display, CardputerInput& input)
     : display(display), input(input) {}
 
-std::string StringPromptSelection::select(std::string description, size_t offsetX, bool backButton, bool password) {
+std::string StringPromptSelection::select(std::string description, size_t offsetX, bool backButton, bool password, bool numericOnly) {
     std::string output;
     char key = KEY_NONE;
     auto limit = globalContext.getMaxInputCharCount();
@@ -26,7 +26,14 @@ std::string StringPromptSelection::select(std::string description, size_t offset
             return ""; // empty string will not save
         }
         else if (isprint(key) && output.size() < limit) {
-            output += key;
+            // If numericOnly is true, only accept digits
+            if (numericOnly) {
+                if (key >= '0' && key <= '9') {
+                    output += key;
+                }
+            } else {
+                output += key;
+            }
         }
 
         if (key != KEY_NONE) {
