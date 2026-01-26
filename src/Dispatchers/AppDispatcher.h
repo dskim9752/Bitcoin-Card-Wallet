@@ -58,6 +58,19 @@ private:
     SelectionContext& selectionContext;
     EntropyContext& entropyContext;
 
+    // Repositories
+    WalletRepository walletRepository;
+
+    // Services (must be initialized before selections that depend on them)
+    WalletService walletService;
+    CryptoService cryptoService;
+    LedService ledService;
+    SdService sdService;
+    UsbService usbService;
+    RfidService rfidService;
+    PinService pinService;
+    EncryptionService encryptionService;
+
     // Selections
     ModeSelection modeSelection;
     WalletSelection walletSelection;
@@ -70,19 +83,6 @@ private:
     KeyboardLayoutSelection keyboardLayoutSelection;
     ValueSelection valueSelection;
     SeedRestorationSelection seedRestorationSelection;
-
-    // Repositories
-    WalletRepository walletRepository;
-
-    // Services
-    WalletService walletService;
-    CryptoService cryptoService;
-    LedService ledService;
-    SdService sdService;
-    UsbService usbService;
-    RfidService rfidService;
-    PinService pinService;
-    EncryptionService encryptionService;
 
     // Managers
     GlobalManager globalManager;

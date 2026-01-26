@@ -14,9 +14,22 @@ AppDispatcher::AppDispatcher(CardputerView& display, CardputerInput& input)
       selectionContext(SelectionContext::getInstance()), // User selection variables
       entropyContext(EntropyContext::getInstance()),     // Collect user entropy during app life cycle
 
+      // Repositories
+      walletRepository(),                            // Repository for storing and loading wallets
+      
+      // Services (must be initialized before selections that depend on them)
+      walletService(walletRepository),               // Wallets logic with injected repo
+      ledService(),                                  // Builtin LED logic
+      cryptoService(),                               // Private keys, BTC address, encoding logic
+      sdService(),                                   // SD Card logic
+      usbService(),                                  // USB (keyboard) logic
+      rfidService(),                                 // RFID tag read and write logic
+      pinService(),                                  // PIN management
+      encryptionService(),                            // Encryption/decryption
+    
       // Selections with injected dependencies
       modeSelection(display, input),                 // Select the main mode
-      filePathSelection(display, input),             // Select a filepath from SD card
+      filePathSelection(display, input, sdService), // Select a filepath from SD card (now with sdService)
       walletSelection(display, input),               // Select a wallet from a wallets list
       stringPromptSelection(display, input),         // Return the user typed string
       confirmationSelection(display, input),         // Return the user confirmation
@@ -26,19 +39,6 @@ AppDispatcher::AppDispatcher(CardputerView& display, CardputerInput& input)
       keyboardLayoutSelection(display, input),       // Select a kb layout for USB string injection
       valueSelection(display, input),                // Select between QRCode and USB typing
       seedRestorationSelection(display, input),      // Select restoration method
-
-      // Repositories
-      walletRepository(),                            // Repository for storing and loading wallets
-      
-      // Services
-      walletService(walletRepository),               // Wallets logic with injected repo
-      ledService(),                                  // Builtin LED logic
-      cryptoService(),                               // Private keys, BTC address, encoding logic
-      sdService(),                                   // SD Card logic
-      usbService(),                                  // USB (keyboard) logic
-      rfidService(),                                 // RFID tag read and write logic
-      pinService(),                                  // PIN management
-      encryptionService(),                            // Encryption/decryption
     
       // Global manager to manage process as saveSD, readRFID...
       globalManager(display, input, cryptoService, walletService, sdService, rfidService, 

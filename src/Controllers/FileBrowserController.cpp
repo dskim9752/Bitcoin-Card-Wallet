@@ -43,6 +43,15 @@ void FileBrowserController::handleFileSelection() {
         manager.removeCachedDirectoryElement(currentPath);
         elementNames = manager.getCachedDirectoryElements(currentPath); 
         
+        // Check for refresh signal from SD card reinsertion
+        if (currentPath.find("@REFRESH@") == 0) {
+            // Extract the original path (remove @REFRESH@ prefix)
+            currentPath = currentPath.substr(9);
+            // Clear all cache to force refresh
+            manager.cachedDirectoryElements.clear();
+            continue; // Restart the loop with fresh data
+        }
+        
         // Select the file or folder
         uint16_t currentIndex = selectionContext.getCurrentFileIndex();
         currentPath = manager.filePathSelection.select(elementNames, manager.extractFilename(currentPath), 

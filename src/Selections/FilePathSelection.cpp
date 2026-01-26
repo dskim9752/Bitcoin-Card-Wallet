@@ -2,8 +2,8 @@
 
 namespace selections {
 
-FilePathSelection::FilePathSelection(CardputerView& display, CardputerInput& input)
-    : display(display), input(input), lastIndex(-1) {}
+FilePathSelection::FilePathSelection(CardputerView& display, CardputerInput& input, SdService& sdService)
+    : display(display), input(input), sdService(sdService), lastIndex(-1) {}
 
 std::string FilePathSelection::select(const std::vector<std::string>& elementNames, std::string folderName, 
                                       std::string folderPath, uint16_t& selectionIndex, FileTypeEnum fileType) {
@@ -16,11 +16,42 @@ std::string FilePathSelection::select(const std::vector<std::string>& elementNam
     size_t lastSlashPos;
     folderName = folderName == "" ? "root" : folderName; // if foldeName is "" then folderName is "root"
 
+    // SD card monitoring variables
+    bool lastSdState = sdService.getSdState();
+    unsigned long lastCheckTime = 0;
+    const unsigned long checkInterval = 500; // Check every 500ms
+    bool sdCardRemoved = false;
+
     // Info about file on first run
     handleFirstRun(fileType);
     display.displayTopBar(searchQuery != "" ? searchQuery : folderName, true, true);
 
     while (key != KEY_OK && key != KEY_ARROW_RIGHT) {
+        // Periodically check SD card state
+        if (millis() - lastCheckTime > checkInterval) {
+            bool currentSdState = sdService.getSdState();
+            
+            if (currentSdState != lastSdState) {
+                if (!currentSdState) {
+                    // SD card removed
+                    filteredNames.clear();
+                    selectionIndex = 0;
+                    sdCardRemoved = true;
+                    display.displaySubMessage("SD Card Removed", 40, 1500);
+                    display.displayTopBar("No SD Card", false, true);
+                } else {
+                    // SD card reinserted
+                    sdCardRemoved = false;
+                    display.displaySubMessage("SD Card Detected", 40, 1500);
+                    display.displayTopBar(searchQuery != "" ? searchQuery : folderName, true, true);
+                    // Trigger refresh by returning special signal or set flag
+                    // We'll return a special path to signal refresh needed
+                    return "@REFRESH@" + folderPath;
+                }
+                lastSdState = currentSdState;
+            }
+            lastCheckTime = millis();
+        }
         // Update display is index has changed
         if (lastIndex != selectionIndex) {
             display.displaySelection(filteredNames, selectionIndex);
