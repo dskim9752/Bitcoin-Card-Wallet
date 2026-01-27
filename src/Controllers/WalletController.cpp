@@ -7,8 +7,8 @@ WalletController::WalletController(WalletManager& manager) : manager(manager) {}
 void WalletController::handleWalletSelection() {
     auto wallets = manager.walletService.getAllWallets();
 
-    // PIN 확인 필요 (이미 검증되지 않은 경우)
-    if (!selectionContext.getIsPinVerified() && manager.pinService.isPinSet()) {
+    // PIN 확인 필요 (세션에 PIN이 저장되지 않은 경우)
+    if (!globalContext.isPinSetInSession() && manager.pinService.isPinSet()) {
         auto pin = manager.stringPromptSelection.select("Enter PIN", 0, false, true, true);
         
         if (pin.empty()) {
@@ -22,8 +22,8 @@ void WalletController::handleWalletSelection() {
             return;
         }
         
-        selectionContext.setIsPinVerified(true); // PIN 검증 완료
-        selectionContext.setVerifiedPin(pin); // PIN 저장
+        // PIN을 GlobalContext에 저장 (세션 동안 재사용)
+        globalContext.setCurrentPin(pin);
     }
 
     // No wallets currently in the repo, ask for loading wallets file from the SD card

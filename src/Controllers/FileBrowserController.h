@@ -26,6 +26,7 @@ public:
     FileBrowserController(FileBrowserManager& manager);
 
     void handleFileSelection();
+    bool checkSdCardAvailable();
 };
 
 } // namespace controllers

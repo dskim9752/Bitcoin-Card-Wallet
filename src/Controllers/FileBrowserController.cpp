@@ -24,6 +24,15 @@ void FileBrowserController::handleFileSelection() {
 
     // Get the file content if currentPath is a file or recursively go through folders
     do {
+        // Check SD card state before accessing files
+        if (!checkSdCardAvailable()) {
+            manager.display.displaySubMessage("SD Card Removed", 40, 2000);
+            manager.sdService.close();
+            manager.selectionContext.setIsModeSelected(false);
+            selectionContext.setTransactionOngoing(false);
+            return;
+        }
+
         // currentPath is a file
         if (manager.sdService.isFile(currentPath)) {
             // Load file with correct type
@@ -43,15 +52,6 @@ void FileBrowserController::handleFileSelection() {
         manager.removeCachedDirectoryElement(currentPath);
         elementNames = manager.getCachedDirectoryElements(currentPath); 
         
-        // Check for refresh signal from SD card reinsertion
-        if (currentPath.find("@REFRESH@") == 0) {
-            // Extract the original path (remove @REFRESH@ prefix)
-            currentPath = currentPath.substr(9);
-            // Clear all cache to force refresh
-            manager.cachedDirectoryElements.clear();
-            continue; // Restart the loop with fresh data
-        }
-        
         // Select the file or folder
         uint16_t currentIndex = selectionContext.getCurrentFileIndex();
         currentPath = manager.filePathSelection.select(elementNames, manager.extractFilename(currentPath), 
@@ -67,6 +67,23 @@ void FileBrowserController::handleFileSelection() {
     selectionContext.setCurrentSelectedFileType(FileTypeEnum::WALLET); // default
     selectionContext.setTransactionOngoing(false);
     
+}
+
+bool FileBrowserController::checkSdCardAvailable() {
+    // Try to access root directory to verify SD card is actually present
+    File test = SD.open("/");
+    bool isCardPresent = test;
+    if (test) {
+        test.close();
+    }
+    
+    // If card is not present but service thinks it is mounted, update state
+    if (!isCardPresent && manager.sdService.getSdState()) {
+        manager.sdService.close();
+        return false;
+    }
+    
+    return isCardPresent;
 }
 
 } // namespace controllers

@@ -5,9 +5,11 @@
 #include <vector>
 #include <Repositories/WalletRepository.h>
 #include <Models/Wallet.h>
+#include <Contexts/GlobalContext.h>
 
 using namespace models;
 using namespace repositories;
+using namespace contexts;
 
 namespace services {
 
@@ -15,6 +17,7 @@ class WalletService {
 private:
     WalletRepository& repository;  // Référence au repository
     std::vector<Wallet> wallets;   // Copie locale des wallets pour gestion en mémoire
+    GlobalContext& globalContext;
 
 public:
     WalletService(WalletRepository& repository);

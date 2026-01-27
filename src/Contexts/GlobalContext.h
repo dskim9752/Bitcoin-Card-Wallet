@@ -77,6 +77,11 @@ public:
     int getMaxAllowedWallet() const;
     void setMaxAllowedWallet(int maxCount);
 
+    std::string getCurrentPin() const;
+    void setCurrentPin(const std::string& pin);
+    bool isPinSetInSession() const;
+    void clearCurrentPin();
+
 private:
     // Private constructor to prevent instantiation
     GlobalContext();
@@ -114,6 +119,9 @@ private:
     int blockPrivateKey2 = 5;
     int blockSign = 8;
     int blockMetadata = 9;
+
+    // SESSION MANAGEMENT
+    std::string currentPin;
 };
 
 } // namespace contexts

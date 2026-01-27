@@ -99,12 +99,11 @@ void GlobalManager::manageSdSave(Wallet wallet) {
   std::string fileContent;
   if (sdService.getSdState()) {
     fileContent = sdService.readFile(finalPath.c_str()); // old content
-    // PIN이 검증되었으면 전달 (암호화된 파일 복호화)
-    std::string pin = selectionContext.getIsPinVerified() ? selectionContext.getVerifiedPin() : "";
-    walletService.loadAllWallets(fileContent, pin); // in case it was not already loaded
+    // GlobalContext에 저장된 PIN 사용 (암호화된 파일 복호화)
+    walletService.loadAllWallets(fileContent, globalContext.getCurrentPin()); // in case it was not already loaded
     walletService.addWallet(wallet);
-    // PIN이 검증되었으면 전달 (새로운 파일 암호화)
-    fileContent = walletService.getWalletsFileContent(pin); // new content with the new wallet
+    // GlobalContext에 저장된 PIN 사용 (새로운 파일 암호화)
+    fileContent = walletService.getWalletsFileContent(globalContext.getCurrentPin()); // new content with the new wallet
     sdService.writeFile(finalPath.c_str(), fileContent); // save the new content to SD card
   } else {
       walletService.addWallet(wallet); // added in memory

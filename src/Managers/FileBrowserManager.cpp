@@ -60,9 +60,8 @@ bool FileBrowserManager::manageWalletFile(const std::string& currentPath) {
     if (fileExt == "txt") {
         auto fileContent = sdService.readFile(currentPath.c_str());
         if (verifyWalletFile(fileContent)) {
-            // PIN이 검증되었으면 전달 (암호화된 파일 복호화)
-            std::string pin = selectionContext.getIsPinVerified() ? selectionContext.getVerifiedPin() : "";
-            walletService.loadAllWallets(fileContent, pin);
+            // GlobalContext에 저장된 PIN 사용 (암호화된 파일 복호화)
+            walletService.loadAllWallets(fileContent, globalContext.getCurrentPin());
             selectionContext.setCurrentSelectedMode(SelectionModeEnum::PORTFOLIO);
             selectionContext.setIsWalletSelected(false);
             globalContext.setFileWalletPath(currentPath);
