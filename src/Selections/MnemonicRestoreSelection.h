@@ -19,7 +19,7 @@ namespace selections {
 class MnemonicRestoreSelection {
 public:
     MnemonicRestoreSelection(CardputerView& display, CardputerInput& input);
-    std::string select(size_t index, size_t size=24);
+    std::string select(size_t index, size_t size, const std::string& currentWord = "");
 
 private:
     CardputerView& display;

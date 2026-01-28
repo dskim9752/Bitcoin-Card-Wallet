@@ -51,16 +51,46 @@ void SeedManager::manageMnemonicRead(std::vector<std::string>& mnemonic) {
 }
 
 std::vector<std::string> SeedManager::manageMnemonicWrite(size_t wordCount) {
-    std::vector<std::string> mnemonicWords;
-    mnemonicWords.reserve(wordCount);
+    std::vector<std::string> mnemonicWords(wordCount, "");  // 빈 문자열로 초기화
+    size_t currentIndex = 0;  // 현재 편집 중인 단어 인덱스
 
     display.displaySeedRestorationInfos();
     input.waitPress();
     
-    // Get each word
-    for (size_t i = 0; i < wordCount; ++i) {
-        std::string word = mnemonicRestoreSelection.select(i, wordCount);
-        mnemonicWords.push_back(word);
+    // Get each word with navigation support
+    while (currentIndex < wordCount) {
+        std::string word = mnemonicRestoreSelection.select(
+            currentIndex, 
+            wordCount, 
+            mnemonicWords[currentIndex]  // 이미 입력된 단어 전달
+        );
+        
+        // 방향키 처리 (먼저 확인하고 저장하지 않음)
+        if (word == "[CANCEL]") {
+            // 취소
+            return {};
+        } else if (word == "[PREV]") {
+            // 이전 단어로 이동 (현재 단어는 저장하지 않음)
+            if (currentIndex > 0) {
+                currentIndex--;
+            }
+        } else if (word == "[NEXT]") {
+            // 다음 단어로 이동 (현재 단어는 저장하지 않음)
+            if (currentIndex < wordCount - 1) {
+                currentIndex++;
+            }
+        } else {
+            // 단어 입력 완료 - 실제 단어만 저장
+            mnemonicWords[currentIndex] = word;
+            
+            // 다음 단어로 이동 (마지막 단어가 아니면)
+            if (currentIndex < wordCount - 1) {
+                currentIndex++;
+            } else {
+                // 모든 단어 입력 완료 - 루프 종료
+                break;
+            }
+        }
     }
 
     // Ensure all words are non empty
