@@ -164,6 +164,9 @@ std::vector<std::string> SeedManager::manageMnemonicLoading(size_t wordCount) {
     selectionContext.setCurrentSelectedWallet(wallet);
     walletService.updateWallet(wallet);
 
+    // Set seed loaded flag to remember mnemonic for future signature operations
+    selectionContext.setIsSeedLoaded(true);
+
     // Go to file browser
     selectionContext.setCurrentSelectedMode(SelectionModeEnum::LOAD_SD);
     selectionContext.setCurrentSelectedFileType(FileTypeEnum::TRANSACTION);
@@ -217,6 +220,9 @@ bool SeedManager::manageRfidSeedLoading() {
     wallet.setMnemonic(mnemonicString);
     selectionContext.setCurrentSelectedWallet(wallet);
     walletService.updateWallet(wallet);
+
+    // Set seed loaded flag to remember mnemonic for future signature operations
+    selectionContext.setIsSeedLoaded(true);
 
     // Go to file browser
     display.displaySubMessage("Loading", 83);

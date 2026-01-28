@@ -77,4 +77,12 @@ void SelectionContext::setIsPinEntered(bool isPinEntered) {
     this->isPinEntered = isPinEntered;
 }
 
+bool SelectionContext::getIsSeedLoaded() const {
+    return isSeedLoaded;
+}
+
+void SelectionContext::setIsSeedLoaded(bool isSeedLoaded) {
+    this->isSeedLoaded = isSeedLoaded;
+}
+
 } // namespace contexts

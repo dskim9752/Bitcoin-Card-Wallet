@@ -221,6 +221,7 @@ void WalletController::handleWalletInformationSelection() {
         case WalletInformationEnum::NONE: // when key return is hits
             selectionContext.setTransactionOngoing(false);
             selectionContext.setIsWalletSelected(false); // go back to wallet selection
+            // Keep isSeedLoaded true to allow going back to sign transactions
             break;
 
         case WalletInformationEnum::BALANCE:
@@ -243,11 +244,14 @@ void WalletController::handleWalletInformationSelection() {
 
         case WalletInformationEnum::SIGNATURE:
             selectionContext.setTransactionOngoing(true);
-            if(selectedWallet.getMnemonic().empty()) {
-                selectionContext.setCurrentSelectedMode(SelectionModeEnum::LOAD_SEED);
-            } else {
+            // Check if seed is already loaded and mnemonic is available
+            if (selectionContext.getIsSeedLoaded() && !selectedWallet.getMnemonic().empty()) {
+                // Seed already loaded, go directly to PSBT file selection
                 selectionContext.setCurrentSelectedMode(SelectionModeEnum::LOAD_SD);
                 selectionContext.setCurrentSelectedFileType(FileTypeEnum::TRANSACTION);
+            } else {
+                // Seed not loaded, need to load seed
+                selectionContext.setCurrentSelectedMode(SelectionModeEnum::LOAD_SEED);
             }            
             break;
 

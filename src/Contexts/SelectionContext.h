@@ -43,6 +43,9 @@ public:
     bool getIsPinEntered() const;
     void setIsPinEntered(bool isPinEntered);
 
+    bool getIsSeedLoaded() const;
+    void setIsSeedLoaded(bool isSeedLoaded);
+
 private:
     // Private constructor for singleton
     SelectionContext();
@@ -51,6 +54,7 @@ private:
     bool isLayoutSelected = false;
     bool isWalletSelected = false;
     bool isPinEntered = false;
+    bool isSeedLoaded = false;
     SelectionModeEnum currentSelectedMode;
     Wallet currentSelectedWallet;
     size_t currentFileIndex;
