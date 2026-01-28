@@ -69,4 +69,12 @@ void SelectionContext::setTransactionOngoing(bool transactionOngoing) {
     this->transactionOngoing = transactionOngoing;
 }
 
+bool SelectionContext::getIsPinEntered() const {
+    return isPinEntered;
+}
+
+void SelectionContext::setIsPinEntered(bool isPinEntered) {
+    this->isPinEntered = isPinEntered;
+}
+
 } // namespace contexts

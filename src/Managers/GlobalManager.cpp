@@ -85,21 +85,105 @@ bool GlobalManager::manageSdConfirmation() {
 }
 
 void GlobalManager::manageSdSave(Wallet wallet) {
-  // Wallets filepath
-  auto filePath = globalContext.getFileWalletPath();
-  auto defaultPath = globalContext.getfileWalletDefaultPath();
-  auto finalPath = filePath.empty() ? defaultPath : filePath;
-
-  std::string fileContent;
-  if (sdService.getSdState()) {
-    fileContent = sdService.readFile(finalPath.c_str()); // old content
-    walletService.loadAllWallets(fileContent); // in case it was not already loaded
-    walletService.addWallet(wallet);
-    fileContent = walletService.getWalletsFileContent(); // new content with the new wallet
-    sdService.writeFile(finalPath.c_str(), fileContent); // save the new content to SD card
-  } else {
-      walletService.addWallet(wallet); // added in memory
+  // Wallets directory path
+  auto walletDir = "/wallets";
+  std::string pin = globalContext.getPin();
+  
+  // Always initialize SD card first to check if it's available
+  display.displaySubMessage("Preparing SD", 60, 1000);
+  sdService.begin();
+  
+  // Try multiple times to detect SD card
+  bool sdDetected = false;
+  for (int i = 0; i < 5; i++) {
+    delay(500); // Wait for SD card initialization
+    if (sdService.getSdState()) {
+      sdDetected = true;
+      break;
+    }
   }
+  
+  // Check SD card state and handle errors
+  if (!sdDetected) {
+    walletService.addWallet(wallet); // Save in memory only
+    display.displaySubMessage("No SD card found", 28, 3000);
+    return;
+  }
+  
+  display.displaySubMessage("SD card ready", 45, 1000);
+  
+  // If no PIN is set, ask for PIN to enable encryption
+  if (pin.empty()) {
+    display.displayClearMainView();
+    display.displayTopBar("Set PIN");
+    delay(500);
+    
+    pin = stringPromptSelection.select("Enter PIN for encryption:", 0, true, true);
+    
+    // User canceled
+    if (pin.empty()) {
+      display.displaySubMessage("Wallet not saved", 35, 2000);
+      sdService.close();
+      return;
+    }
+    
+    // Save PIN for future use
+    globalContext.setPin(pin);
+    selectionContext.setIsPinEntered(true);
+    display.displaySubMessage("PIN set", 48, 1000);
+  }
+  
+  // Create wallets directory if it doesn't exist
+  if (!SD.exists(walletDir)) {
+    SD.mkdir(walletDir);
+  }
+  
+  // Save wallet as individual JSON file
+  display.displaySubMessage("Encrypting...", 35, 500);
+  delay(100);
+  
+  std::string walletData;
+  try {
+    walletData = walletService.saveWalletToJson(wallet, pin);
+    delay(100);
+    
+    if (walletData.empty()) {
+      display.displaySubMessage("Encryption failed", 38, 2000);
+      sdService.close();
+      return;
+    }
+  } catch (const std::exception& e) {
+    display.displaySubMessage("Encryption error", 43, 2000);
+    sdService.close();
+    return;
+  }
+  
+  // Create filename from wallet name (safe filename)
+  std::string filename = walletDir;
+  filename += "/";
+  for (char c : wallet.getName()) {
+    if (isalnum(c) || c == '_' || c == '-') {
+      filename += c;
+    } else {
+      filename += '_';
+    }
+  }
+  filename += ".json";
+  
+  // Save wallet to SD card
+  display.displaySubMessage("Saving to SD...", 35, 500);
+  delay(100);
+  
+  bool saved = sdService.writeFile(filename.c_str(), walletData);
+  
+  if (saved) {
+    display.displaySubMessage("Wallet saved to SD", 35, 2000);
+  } else {
+    display.displaySubMessage("Save failed", 58, 2000);
+  }
+  
+  // Close SD card to ensure file is saved
+  sdService.close();
 }
 
 std::string GlobalManager::managePassphrase() {
@@ -347,8 +431,32 @@ Wallet GlobalManager::manageBitcoinWalletCreation(std::string mnemonic, std::str
       display.displaySubMessage("Seed loaded", 65, 2000);
     }
 
+    // Convert HDPublicKey to string
+    std::string zpubString = zpub.toString().c_str();
+    
+    // Validate all wallet fields are non-empty
+    if (zpubString.empty()) {
+      display.displaySubMessage("zPub generation failed", 32, 2000);
+      return Wallet(); // Return empty wallet
+    }
+    
+    if (addressSegwit.empty()) {
+      display.displaySubMessage("Address generation failed", 34, 2000);
+      return Wallet(); // Return empty wallet
+    }
+    
+    if (fingerprint.empty()) {
+      display.displaySubMessage("Fingerprint generation failed", 28, 2000);
+      return Wallet(); // Return empty wallet
+    }
+    
+    if (derivePath.empty()) {
+      display.displaySubMessage("Derive path generation failed", 30, 2000);
+      return Wallet(); // Return empty wallet
+    }
+
     // Create Wallet
-    return Wallet(walletName, zpub.toString().c_str(), addressSegwit, 
+    return Wallet(walletName, zpubString, addressSegwit, 
                   fingerprint, derivePath);
 }
 

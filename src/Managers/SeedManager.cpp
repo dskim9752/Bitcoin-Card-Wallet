@@ -116,13 +116,11 @@ bool SeedManager::manageMnemonicRestore(size_t wordCount) {
     // Save wallet to SD if any
     display.displaySubMessage("Loading", 83);
     sdService.begin(); // SD card start
-    manageSdSave(wallet);
+    manageSdSave(wallet); // This will close SD card automatically
 
-    // Display seed save infos
-    display.displaySeedEnd(sdService.getSdState());
+    // Display seed save infos (SD card is already closed by manageSdSave)
+    display.displaySeedEnd(false); // Show that SD card is closed
     input.waitPress();
-
-    sdService.close(); // SD card stop
     
     // Go to portfolio
     selectionContext.setIsWalletSelected(false);
@@ -261,13 +259,11 @@ void SeedManager::manageRfidSeedRestoration() {
     // Save wallet to SD if any
     display.displaySubMessage("Loading", 83);
     sdService.begin(); // SD card start
-    manageSdSave(wallet);
+    manageSdSave(wallet); // This will close SD card automatically
 
-    // Display seed save infos
-    display.displaySeedEnd(sdService.getSdState());
+    // Display seed save infos (SD card is already closed by manageSdSave)
+    display.displaySeedEnd(false); // Show that SD card is closed
     input.waitPress();
-
-    sdService.close(); // SD card stop
 
     // Delete seed
     mnemonic.clear();
@@ -324,13 +320,11 @@ void SeedManager::manageNewSeedCreation() {
     // Save wallet to SD if any
     display.displaySubMessage("Loading", 83);
     sdService.begin();
-    manageSdSave(wallet);
+    manageSdSave(wallet); // This will close SD card automatically
 
-    // Display seed save infos
-    display.displaySeedEnd(sdService.getSdState());
+    // Display seed save infos (SD card is already closed by manageSdSave)
+    display.displaySeedEnd(false); // Show that SD card is closed
     input.waitPress();
-
-    sdService.close(); // stop SD
 
     // Delete sensitive data
     mnemonic.clear();

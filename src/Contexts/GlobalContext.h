@@ -77,6 +77,9 @@ public:
     int getMaxAllowedWallet() const;
     void setMaxAllowedWallet(int maxCount);
 
+    std::string getPin() const;
+    void setPin(const std::string& pin);
+
 private:
     // Private constructor to prevent instantiation
     GlobalContext();
@@ -86,6 +89,7 @@ private:
     std::string fileWalletPath;
     std::string fileWalletDefaultPath = "/card-wallets.txt";
     std::string bitcoinBalanceUrl = "https://www.blockonomics.co/#/search?q=";
+    std::string pin;
     int allowedWalletCount = 100;
 
     // INPUT

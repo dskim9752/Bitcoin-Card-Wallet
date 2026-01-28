@@ -24,6 +24,7 @@ private:
 public:
     WalletSelection(CardputerView& display, CardputerInput& input);
     Wallet select(std::vector<Wallet> wallets);
+    std::string selectFiles(std::vector<std::string> filenames);
 };
 
 } // namespace selections

@@ -188,4 +188,12 @@ void GlobalContext::setMaxAllowedWallet(int maxCount) {
     this->allowedWalletCount = maxCount;
 }
 
+std::string GlobalContext::getPin() const {
+    return pin;
+}
+
+void GlobalContext::setPin(const std::string& pin) {
+    this->pin = pin;
+}
+
 } // namespace contexts

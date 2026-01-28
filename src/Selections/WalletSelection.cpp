@@ -45,4 +45,49 @@ Wallet WalletSelection::select(std::vector<Wallet> wallets) {
     return wallets[selectionIndex];
 }
 
+std::string WalletSelection::selectFiles(std::vector<std::string> filenames) {
+    if (filenames.empty()) {
+        return ""; // Return empty string if no files
+    }
+
+    selectionIndex = 0;
+    lastIndex = -1;
+
+    display.displayTopBar("Select Wallet", true, false, true, 10);
+    
+    char key = KEY_NONE;
+    while (key != KEY_OK && key != KEY_ARROW_RIGHT) {
+        if (lastIndex != selectionIndex) {
+            // Display filename without .json extension
+            std::vector<std::string> displayNames;
+            for (const auto& filename : filenames) {
+                if (filename.length() > 5 && filename.substr(filename.length() - 5) == ".json") {
+                    displayNames.push_back(filename.substr(0, filename.length() - 5));
+                } else {
+                    displayNames.push_back(filename);
+                }
+            }
+
+            display.displaySelection(displayNames, selectionIndex, {}, true, true);
+            lastIndex = selectionIndex;
+        }
+
+        key = input.handler();
+
+        switch (key) {
+            case KEY_ARROW_DOWN:
+                selectionIndex = (selectionIndex < filenames.size() - 1) ? selectionIndex + 1 : 0;
+                break;
+            case KEY_ARROW_UP:
+                selectionIndex = (selectionIndex > 0) ? selectionIndex - 1 : filenames.size() - 1;
+                break;
+            case KEY_RETURN_CUSTOM:
+                selectionIndex = 0; // default
+                return ""; // Return empty string for cancel
+        }
+    }
+
+    return filenames[selectionIndex];
+}
+
 } // namespace selections

@@ -1,4 +1,5 @@
 #include "AppDispatcher.h"
+#include <Arduino.h>
 
 
 namespace dispatchers {
@@ -31,7 +32,7 @@ AppDispatcher::AppDispatcher(CardputerView& display, CardputerInput& input)
       walletRepository(),                            // Repository for storing and loading wallets
       
       // Services
-      walletService(walletRepository),               // Wallets logic with injected repo
+      walletService(walletRepository, cryptoService, globalContext),  // Wallets logic with injected repo, crypto, and global context
       ledService(),                                  // Builtin LED logic
       cryptoService(),                               // Private keys, BTC address, encoding logic
       sdService(),                                   // SD Card logic

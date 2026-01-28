@@ -37,8 +37,11 @@ public:
     FileTypeEnum getCurrentSelectedFileType() const;
     void setCurrentSelectedFileType(FileTypeEnum fileType);
 
-bool getTransactionOngoing() const;
-void setTransactionOngoing(bool transactionOngoing);
+    bool getTransactionOngoing() const;
+    void setTransactionOngoing(bool transactionOngoing);
+
+    bool getIsPinEntered() const;
+    void setIsPinEntered(bool isPinEntered);
 
 private:
     // Private constructor for singleton
@@ -47,6 +50,7 @@ private:
     bool isModeSelected = false;
     bool isLayoutSelected = false;
     bool isWalletSelected = false;
+    bool isPinEntered = false;
     SelectionModeEnum currentSelectedMode;
     Wallet currentSelectedWallet;
     size_t currentFileIndex;
