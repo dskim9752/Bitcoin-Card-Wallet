@@ -47,6 +47,10 @@ bool WalletService::addWallet(const Wallet& wallet) {
     return false;
 }
 
+void WalletService::clearAllWallets() {
+    repository.clearAllWallets();
+}
+
 bool WalletService::updateWallet(const Wallet& updatedWallet) {
     return repository.updateWallet(updatedWallet);
 }

@@ -24,6 +24,7 @@ public:
     bool addWallet(const Wallet& wallet);
     bool updateWallet(const Wallet& updatedWallet);
     bool deleteWallet(const std::string& walletName);
+    void clearAllWallets();
     const std::vector<Wallet>& getWallets() const;
     std::string vectorToHexString(const std::vector<uint8_t>& vec);
 

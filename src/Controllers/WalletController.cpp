@@ -6,6 +6,9 @@ namespace controllers {
 WalletController::WalletController(WalletManager& manager) : manager(manager) {}
 
 void WalletController::handleWalletSelection() {
+    // Clear existing wallets to reload from SD card
+    manager.walletService.clearAllWallets();
+    
     auto wallets = manager.walletService.getAllWallets();
 
     // No wallets currently in memory, try to load from /wallets directory

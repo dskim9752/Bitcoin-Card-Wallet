@@ -31,6 +31,10 @@ bool WalletRepository::deleteWallet(const std::string& walletName) {
     return false; // Wallet non trouvé
 }
 
+void WalletRepository::clearAllWallets() {
+    wallets.clear();
+}
+
 const std::vector<Wallet>& WalletRepository::getWallets() const {
     return wallets;
 }

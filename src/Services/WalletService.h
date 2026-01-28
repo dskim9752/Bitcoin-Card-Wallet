@@ -27,6 +27,7 @@ public:
     bool addWallet(const Wallet& wallet);
     bool updateWallet(const Wallet& updatedWallet);
     bool deleteWallet(const std::string& walletName); 
+    void clearAllWallets();
     Wallet getWallet(const std::string& walletName);
     std::vector<Wallet> getAllWallets();
     void loadAllWallets(const std::string& fileContent);
