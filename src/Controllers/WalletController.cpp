@@ -157,13 +157,15 @@ void WalletController::handleWalletSelection() {
         // Add loaded wallet to repository
         manager.walletService.addWallet(loadedWallet);
         
-        // Reload wallets list
-        wallets = manager.walletService.getAllWallets();
-        
         manager.sdService.close();
+        
+        // Directly go to the loaded wallet information page
+        selectionContext.setCurrentSelectedWallet(loadedWallet);
+        selectionContext.setIsWalletSelected(true);
+        return;
     }
 
-    // Now select from loaded wallets
+    // Now select from loaded wallets (for cases where wallets are already in memory)
     if (wallets.empty()) {
         auto confirmation = manager.confirmationSelection.select("No wallets found. Create new wallet?");
         if (confirmation) {
